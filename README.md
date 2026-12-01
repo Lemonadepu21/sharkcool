@@ -24,8 +24,8 @@
 
 | 系统 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | `SharkCool-1.14.0-windows-x64-setup.exe` | 推荐，安装后从桌面或开始菜单启动 |
-| Windows 10 / 11 x64 | `SharkCool-1.14.0-windows-x64.zip` | 便携版，完整解压后运行 `SharkCool.exe` |
+| Windows 10 / 11 x64 | `SharkCool-1.14.1-windows-x64-setup.exe` | 推荐，安装后从桌面或开始菜单启动 |
+| Windows 10 / 11 x64 | `SharkCool-1.14.1-windows-x64.zip` | 便携版，完整解压后运行 `SharkCool.exe` |
 | Linux x86_64 | `sharkcool-linux-amd64.tar.gz` | 原生桌面应用与命令行 |
 | Linux ARM64 | `sharkcool-linux-arm64.tar.gz` | 仅后台与命令行，桌面界面需自行编译 |
 | 源码 | `sharkcool-source.tar.gz` | 含 vendor 依赖、构建脚本与示例 |
