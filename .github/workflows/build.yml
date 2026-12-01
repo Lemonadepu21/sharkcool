@@ -90,3 +90,33 @@ jobs:
           path: |
             dist/SharkCool-*-windows-x64.zip
             dist/SharkCool-*-windows-x64.zip.sha256
+  publish:
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Attach packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --draft \
+              --title "SharkCool ${TAG#v}" --generate-notes
+          fi
+          gh release upload "$TAG" \
+            artifacts/sharkcool-linux/sharkcool-linux-amd64.tar.gz \
+            artifacts/sharkcool-linux/sharkcool-linux-arm64.tar.gz \
+            artifacts/sharkcool-linux/sharkcool-source.tar.gz \
+            artifacts/sharkcool-linux/SHA256SUMS \
+            artifacts/sharkcool-windows-x64/SharkCool-*-windows-x64-setup.exe \
+            artifacts/sharkcool-windows-portable-x64/SharkCool-*-windows-x64.zip \
+            --clobber
+
