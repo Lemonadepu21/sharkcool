@@ -55,3 +55,33 @@ func TestPublisherEnableDisableReconnectAndSnapshot(t *testing.T) {
 		t.Fatal("enabled state changed during collection but sample sent")
 	}
 }
+
+func TestPublisherPersistsSwitch(t *testing.T) {
+	p := &Publisher{wake: make(chan struct{}, 1)}
+	p.read = func(context.Context) brb02.SystemInfo { return brb02.SystemInfo{} }
+	p.send = func(context.Context, brb02.SystemInfo) (brb02.Delivery, error) {
+		return brb02.Delivery{Sent: true}, nil
+	}
+	var saved []bool
+	fail := false
+	p.PersistSettings(func(on bool) error {
+		if fail {
+			return fmt.Errorf("disk full")
+		}
+		saved = append(saved, on)
+		return nil
+	})
+	p.SetEnabled(true)
+	p.SetEnabled(false)
+	if len(saved) != 2 || !saved[0] || saved[1] {
+		t.Fatalf("persisted switches: %v", saved)
+	}
+	fail = true
+	p.SetEnabled(true)
+	if !p.Snapshot().Enabled {
+		t.Fatal("switch must stay on when saving fails")
+	}
+	if p.Snapshot().Error == "" {
+		t.Fatal("save failure not reported")
+	}
+}

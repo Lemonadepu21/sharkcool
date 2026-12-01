@@ -601,6 +601,14 @@ func gui(ctx context.Context, out io.Writer, options cooler.Options, demo bool, 
 	stop := start(ctx, c, temps)
 	defer stop()
 	publisher := sensors.NewPublisher(c, sensors.NewSystemInfoReader(temps.Snapshot))
+	if !demo {
+		// Restore the last switch position so a restart does not silently stop
+		// the LCD's temperature feed; demo mode never pushes to a device.
+		publisher.PersistSettings(sensors.SaveSystemInfoEnabled)
+		if sensors.LoadSystemInfoEnabled() {
+			publisher.SetEnabled(true)
+		}
+	}
 	pushCtx, stopPush := context.WithCancel(ctx)
 	pushDone := make(chan struct{})
 	go func() { defer close(pushDone); publisher.Run(pushCtx) }()

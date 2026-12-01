@@ -24,6 +24,7 @@ type Publisher struct {
 	wake       chan struct{}
 	read       func(context.Context) brb02.SystemInfo
 	send       func(context.Context, brb02.SystemInfo) (brb02.Delivery, error)
+	persist    func(bool) error
 }
 
 func NewPublisher(c *brb02.Controller, read func(context.Context) brb02.SystemInfo) *Publisher {
@@ -41,15 +42,35 @@ func (p *Publisher) Snapshot() PushStatus {
 	return s
 }
 
+// PersistSettings makes the enable switch survive a restart. The Publisher
+// itself stays free of filesystem policy; the application supplies the store.
+func (p *Publisher) PersistSettings(save func(bool) error) {
+	p.mu.Lock()
+	p.persist = save
+	p.mu.Unlock()
+}
+
 func (p *Publisher) SetEnabled(enabled bool) {
 	p.mu.Lock()
 	p.status.Enabled = enabled
 	p.status.Error = ""
 	p.generation++
+	generation := p.generation
+	save := p.persist
 	p.mu.Unlock()
 	select {
 	case p.wake <- struct{}{}:
 	default:
+	}
+	if save == nil {
+		return
+	}
+	if err := save(enabled); err != nil {
+		p.mu.Lock()
+		if p.generation == generation && p.status.Enabled == enabled {
+			p.status.Error = "保存设置失败: " + err.Error()
+		}
+		p.mu.Unlock()
 	}
 }
 
