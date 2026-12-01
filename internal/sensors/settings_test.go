@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"sharkcool-linux/brb02"
@@ -31,7 +32,9 @@ func TestSystemInfoSettingRoundTrip(t *testing.T) {
 	}
 	path := filepath.Join(dir, settingsFile)
 	info, err := os.Stat(path)
-	if err != nil || !info.Mode().IsRegular() || info.Mode().Perm() != 0o600 {
+	// Windows stores the file in the user's AppData directory and uses
+	// inherited ACLs; Go does not expose those as POSIX permission bits.
+	if err != nil || !info.Mode().IsRegular() || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o600) {
 		t.Fatalf("settings file mode: %v %v", info, err)
 	}
 	if err = SaveSystemInfoEnabled(false); err != nil {
