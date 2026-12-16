@@ -1,5 +1,7 @@
 # SharkCool
 
+**简体中文** | [English](README.en.md)
+
 黑鲨风神 Pro（BRB02）的独立控制应用，支持 **Linux 和 Windows**。
 
 原生桌面界面，通过 USB 或蓝牙控制散热器，查看转速与主机温度，调整灯效、屏幕和散热配置。
